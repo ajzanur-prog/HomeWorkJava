@@ -2,72 +2,65 @@ package lesson_5;
 
 public class Main {
     public static void main(String[] args) {
-        String[][] goodArray = {
+        // Тестовые массивы — попробуем разные ситуации
+
+        String[][] good = {
                 {"1", "2", "3", "4"},
                 {"5", "6", "7", "8"},
                 {"9", "10", "11", "12"},
                 {"13", "14", "15", "16"}
         };
 
-        String[][] wrongSize = {
+        String[][] badSize = {
                 {"1", "2", "3"},
                 {"4", "5", "6"}
         };
 
         String[][] badData = {
                 {"1", "2", "3", "4"},
-                {"5", "abc", "7", "8"},
-                {"9", "10", "11", "12"},
+                {"5", "6", "7", "8"},
+                {"9", "десять", "11", "12"},   // ошибка здесь
                 {"13", "14", "15", "16"}
         };
 
-        try {
-            System.out.println("Сумма goodArray: " + ArrayProcessor.sumArray(goodArray));
-        } catch (MyArraySizeException e) {
-            System.out.println("Ошибка размера: " + e.getMessage());
-        } catch (MyArrayDataException e) {
-            System.out.println("Ошибка данных: " + e.getMessage());
-        }
-
-        try {
-            System.out.println("Сумма wrongSize: " + ArrayProcessor.sumArray(wrongSize));
-        } catch (MyArraySizeException e) {
-            System.out.println("Ошибка размера: " + e.getMessage());
-        } catch (MyArrayDataException e) {
-            System.out.println("Ошибка данных: " + e.getMessage());
-        }
-
-        try {
-            System.out.println("Сумма badData: " + ArrayProcessor.sumArray(badData));
-        } catch (MyArraySizeException e) {
-            System.out.println("Ошибка размера: " + e.getMessage());
-        } catch (MyArrayDataException e) {
-            System.out.println("Ошибка данных: " + e.getMessage());
-        }
+        testArray("Хороший массив", good);
+        testArray("Неверный размер", badSize);
+        testArray("Неверные данные", badData);
     }
-}
 
-// Второй класс в том же файле — БЕЗ public
-class ArrayProcessor {
+    public static void testArray(String label, String[][] arr) {
+        System.out.println("=== " + label + " ===");
+        try {
+            int sum = sumArray(arr);
+            System.out.println("Сумма: " + sum);
+        } catch (MyArraySizeException e) {
+            System.out.println("Ошибка размера: " + e.getMessage());
+        } catch (MyArrayDataException e) {
+            System.out.println("Ошибка данных: " + e.getMessage());
+        }
+        System.out.println();
+    }
 
+    // sumArray — из Шага 2 (вставьте сюда)
     public static int sumArray(String[][] arr) throws MyArraySizeException, MyArrayDataException {
         if (arr.length != 4) {
-            throw new MyArraySizeException("Массив должен быть 4x4, а получено строк: " + arr.length);
+            throw new MyArraySizeException(
+                    "Массив должен быть 4x4, а получили строк: " + arr.length);
         }
         for (int i = 0; i < arr.length; i++) {
             if (arr[i].length != 4) {
-                throw new MyArraySizeException("Массив должен быть 4x4, а в строке " + i + " столбцов: " + arr[i].length);
+                throw new MyArraySizeException(
+                        "Массив должен быть 4x4, а строка " + i + " имеет длину " + arr[i].length);
             }
         }
-
         int sum = 0;
         for (int i = 0; i < 4; i++) {
             for (int j = 0; j < 4; j++) {
-                String value = arr[i][j];
                 try {
-                    sum += Integer.parseInt(value);
+                    sum += Integer.parseInt(arr[i][j]);
                 } catch (NumberFormatException e) {
-                    throw new MyArrayDataException(i, j, value);
+                    throw new MyArrayDataException(
+                            "Неверные данные в ячейке [" + i + "][" + j + "]: \"" + arr[i][j] + "\"");
                 }
             }
         }
